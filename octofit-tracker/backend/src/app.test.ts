@@ -40,3 +40,24 @@ test('leaderboard endpoint returns data', async () => {
 
   server.close();
 });
+
+test('resource endpoints return data for users, teams, activities, leaderboard, and workouts', async () => {
+  const server = await getServer();
+  const address = server.address();
+  if (!address || typeof address === 'string') {
+    throw new Error('server address unavailable');
+  }
+
+  const routes = ['/api/users', '/api/teams', '/api/activities', '/api/leaderboard', '/api/workouts'];
+
+  for (const route of routes) {
+    const response: Response = await fetch(`http://127.0.0.1:${address.port}${route}`);
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.ok(Array.isArray(body));
+    assert.ok(body.length > 0);
+  }
+
+  server.close();
+});

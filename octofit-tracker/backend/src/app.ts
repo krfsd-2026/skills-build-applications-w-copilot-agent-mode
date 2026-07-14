@@ -1,38 +1,50 @@
 import express from 'express';
 import db from './config/database';
+import { User } from './models/user';
+import { Team } from './models/team';
+import { Activity } from './models/activity';
+import { LeaderboardEntry } from './models/leaderboard';
+import { Workout } from './models/workout';
 
 const app = express();
+const codespaceName = process.env.CODESPACE_NAME;
+const apiBaseUrl = codespaceName
+  ? `https://${codespaceName}-8000.app.github.dev`
+  : 'http://localhost:8000';
+
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'octofit-backend' });
+  res.json({ status: 'ok', service: 'octofit-backend', apiBaseUrl });
 });
 
 app.get('/api', (_req, res) => {
-  res.json({ message: 'OctoFit Tracker API ready' });
+  res.json({ message: 'OctoFit Tracker API ready', apiBaseUrl });
 });
 
-app.get('/api/leaderboard', (_req, res) => {
-  res.json([
-    { name: 'Ava', score: 980, streak: 12 },
-    { name: 'Noah', score: 940, streak: 10 },
-    { name: 'Mina', score: 915, streak: 8 },
-  ]);
+app.get('/api/users', async (_req, res) => {
+  const users = await User.find({}).lean();
+  res.json(users);
 });
 
-app.get('/api/workouts', (_req, res) => {
-  res.json([
-    { title: 'Core Burn', duration: '20 min', focus: 'core' },
-    { title: 'Sprint Intervals', duration: '15 min', focus: 'cardio' },
-    { title: 'Mobility Flow', duration: '10 min', focus: 'recovery' },
-  ]);
+app.get('/api/teams', async (_req, res) => {
+  const teams = await Team.find({}).lean();
+  res.json(teams);
 });
 
-app.get('/api/teams', (_req, res) => {
-  res.json([
-    { name: 'North Stars', members: 8 },
-    { name: 'River Runners', members: 6 },
-  ]);
+app.get('/api/activities', async (_req, res) => {
+  const activities = await Activity.find({}).lean();
+  res.json(activities);
+});
+
+app.get('/api/leaderboard', async (_req, res) => {
+  const entries = await LeaderboardEntry.find({}).populate('userId').lean();
+  res.json(entries);
+});
+
+app.get('/api/workouts', async (_req, res) => {
+  const workouts = await Workout.find({}).lean();
+  res.json(workouts);
 });
 
 const startupMessage = 'Connected to octofit_db';

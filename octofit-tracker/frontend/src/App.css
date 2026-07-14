@@ -1,0 +1,13 @@
+.card {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f7ff 100%);
+}
+
+.btn-primary {
+  background-color: #4f46e5;
+  border-color: #4f46e5;
+}
+
+.btn-primary:hover {
+  background-color: #4338ca;
+  border-color: #4338ca;
+}
